@@ -1,0 +1,45 @@
+﻿Product ID,Product Name,Category,Subcategory,List Price,Unit Cost
+EL-MP-001,Smartphone Nova X 128GB,Electronics,Mobile Phones,899,765
+EL-MP-002,Smartphone Nova X Pro 256GB,Electronics,Mobile Phones,1649,1420
+EL-MP-003,Smartphone Lite A5 64GB,Electronics,Mobile Phones,389,318
+EL-CP-004,Laptop UltraBook 14-inch,Electronics,Computers,1899,1595
+EL-CP-005,Gaming Laptop 16-inch,Electronics,Computers,2799,2380
+EL-CP-006,Tablet Tab 11,Electronics,Computers,749,615
+EL-AV-007,Smart TV 55-inch 4K,Electronics,Audio & TV,1299,1065
+EL-AV-008,Wireless Earbuds Pro,Electronics,Audio & TV,189,118
+EL-AV-009,Bluetooth Speaker Mini,Electronics,Audio & TV,129,82
+EL-AC-010,Smart Watch S3,Electronics,Accessories,349,255
+EL-AC-011,Power Bank 20000mAh,Electronics,Accessories,59,30
+EL-AC-012,USB-C Fast Charger 65W,Electronics,Accessories,45,21
+EL-AC-013,Phone Case and Screen Guard Set,Electronics,Accessories,29,11
+HA-LA-014,Refrigerator No-Frost 350L,Home Appliances,Large Appliances,1349,1050
+HA-LA-015,Washing Machine 8kg,Home Appliances,Large Appliances,999,770
+HA-LA-016,Dishwasher 12 Place,Home Appliances,Large Appliances,899,690
+HA-CC-017,Air Conditioner 12000 BTU,Home Appliances,Climate Control,1199,880
+HA-CC-018,Oil Radiator Heater,Home Appliances,Climate Control,179,118
+HA-SA-019,Robot Vacuum Cleaner,Home Appliances,Small Appliances,549,395
+HA-SA-020,Coffee Machine Barista,Home Appliances,Small Appliances,469,330
+HA-SA-021,Microwave Oven 25L,Home Appliances,Small Appliances,239,168
+HA-SA-022,Blender 1200W,Home Appliances,Small Appliances,119,74
+HA-SA-023,Electric Kettle 1.7L,Home Appliances,Small Appliances,49,27
+FU-OF-024,Ergonomic Office Chair,Furniture,Office Furniture,329,196
+FU-OF-025,Office Desk 140cm,Furniture,Office Furniture,459,285
+FU-OF-026,Filing Cabinet 3-Drawer,Furniture,Office Furniture,219,134
+FU-HF-027,3-Seat Sofa,Furniture,Home Furniture,1590,1010
+FU-HF-028,Wardrobe 2-Door,Furniture,Home Furniture,879,560
+FU-HF-029,Dining Table Set (6 Chairs),Furniture,Home Furniture,1290,815
+FU-HF-030,Bed Frame 160x200,Furniture,Home Furniture,749,470
+FU-HF-031,Bookshelf 5-Tier,Furniture,Home Furniture,159,92
+OS-PS-032,A4 Copy Paper (5 Reams),Office Supplies,Paper & Stationery,32,21
+OS-PS-033,Ballpoint Pens (Box of 50),Office Supplies,Paper & Stationery,14,6.5
+OS-PS-034,Notebook Set A5 (5 pcs),Office Supplies,Paper & Stationery,18,8.2
+OS-PS-035,Desk Organizer Set,Office Supplies,Paper & Stationery,39,19
+OS-PR-036,Laser Printer Mono,Office Supplies,Printing,389,295
+OS-PR-037,Printer Toner Cartridge,Office Supplies,Printing,95,52
+SP-FE-038,Treadmill Foldable,Sports & Outdoors,Fitness Equipment,1490,1065
+SP-FE-039,Dumbbell Set 20kg,Sports & Outdoors,Fitness Equipment,119,72
+SP-FE-040,Yoga Mat Premium,Sports & Outdoors,Fitness Equipment,39,17
+SP-FE-041,Fitness Tracker Band,Sports & Outdoors,Fitness Equipment,89,52
+SP-OC-042,Mountain Bike 27.5-inch,Sports & Outdoors,Outdoor & Cycling,899,640
+SP-OC-043,Camping Tent 4-Person,Sports & Outdoors,Outdoor & Cycling,239,150
+SP-TS-044,Football Pro Match Ball,Sports & Outdoors,Team Sports,49,26
