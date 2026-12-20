@@ -1,287 +1,219 @@
-# Sales Performance & Business Intelligence Dashboard
+# Caspian Lane Retail: Sales Performance Analysis in Excel
 
-**Excel data analytics portfolio project** | Caspian Lane Retail (fictional omnichannel retailer, Azerbaijan) | Jan 2024 – Dec 2025
+Excel analysis of two years of sales for a fictional Azerbaijani electronics and home-goods retailer. It covers the full path from a messy point-of-sale export to a management dashboard and a short list of recommendations.
 
-![Sales Dashboard](screenshots/01_sales_dashboard.png)
-
-> End-to-end analysis in one Excel workbook. It takes a messy 10,150-row sales export, cleans it with **Power Query** and audits the cleaning with **29 automated data-quality checks**. It then analyses the data with **dynamic-array formulas and PivotTables**, presents a **slicer-driven management dashboard**, and closes with **9 data-backed business recommendations**.
+![Sales dashboard](screenshots/01_sales_dashboard.png)
 
 | | |
 |---|---|
-| **File** | `Sales_Analytics_Portfolio.xlsx` (Excel 2024 / Microsoft 365) |
-| **Data** | 10,150 raw transactions → 9,986 clean order lines, 19 source columns + 15 calculated columns |
-| **Built with** | Power Query (M), Excel Tables, 151,633 formulas (0 errors), 7 PivotTables, 5 PivotCharts, 4 slicers, conditional formatting |
-| **Validation** | Clean data reconciled row by row to the source; every KPI recomputed independently and matched to the cent |
+| **Deliverable** | [`Caspian_Lane_Sales_Analysis.xlsx`](Caspian_Lane_Sales_Analysis.xlsx) (Excel 2021 / 2024 / Microsoft 365) |
+| **Data** | 10,150 raw order lines → 9,986 clean, Jan 2024 – Dec 2025, **synthetic** (see [Dataset](#3-dataset)) |
+| **Excel skills** | Power Query, Excel Tables, SUMIFS / COUNTIFS, XLOOKUP, INDEX-MATCH, dynamic arrays (LET, FILTER, UNIQUE, SORTBY), PivotTables, PivotCharts, slicers, GETPIVOTDATA, conditional formatting, data validation |
+| **Headline** | 4.27M AZN net revenue, 20.4% gross margin, +10.6% revenue growth in 2025. Discounts above 20% wipe out the margin. |
 
 ---
 
-## 1. Project overview
+## 1. Business problem
 
-Caspian Lane Retail sells electronics, home appliances, furniture, office supplies and sports goods. It trades through 12 cities in 9 economic regions of Azerbaijan, using four channels: In-Store, Website, Mobile App and Marketplace. Management receives raw exports from the point-of-sale and e-commerce systems but has no reliable view of performance.
+Caspian Lane sells electronics, home appliances, furniture, office supplies and sports goods. It sells through 12 cities and four channels: In-Store, Website, Mobile App and Marketplace. Management receives raw exports from the till and e-commerce systems. The exports have duplicates, five date formats, misspelled cities and inconsistent labels, so nobody trusts the totals.
 
-This project plays the role of a junior data analyst. The work covers five steps:
+Management wants to know three things:
+- where revenue and profit come from;
+- whether the heavy discounting pays off;
+- where to focus next year.
 
-1. Profile and clean the raw export without modifying it.
-2. Build an analysis-ready dataset and a documented data-quality report.
-3. Answer management's questions with formulas and PivotTables.
-4. Deliver a one-screen interactive dashboard.
-5. Turn the numbers into prioritised recommendations.
+## 2. Objectives
 
-## 2. Business problem
-
-Management asked eight questions:
-
-| # | Question | Where it is answered |
+| # | Question | Answered in |
 |---|---|---|
-| 1 | Which products generate the most revenue and profit? | Analysis §F, Dashboard *Top 10 products*, Insight #2 |
-| 2 | Which cities and regions perform best? | Analysis §C–D, Dashboard *Region*, Insight #6 |
-| 3 | How do monthly sales trends change? | Analysis §B, Dashboard *Monthly trend*, Insight #5 |
-| 4 | Which categories are underperforming? | Analysis §E, Insights #2 and #8 |
-| 5 | How do discounts affect profitability? | Analysis §G (table, heat-map, chart), Insight #3 |
-| 6 | Which sales channels generate the highest revenue? | Analysis §H, Dashboard *Channel*, Insight #4 |
-| 7 | Who are the most valuable customers? | Analysis §J–K, Insight #7 |
-| 8 | What should management do? | Business Insights → *Top 5 priorities* |
+| 1 | Which products and categories drive revenue and profit? | Dashboard, Analysis §E–F |
+| 2 | How do sales develop month to month and year over year? | Dashboard (trend, growth captions), Analysis §B |
+| 3 | Which regions and cities perform best, and which are declining? | Dashboard, Analysis §C–D |
+| 4 | How do discounts affect profitability? | Analysis §G |
+| 5 | Which sales channels and payment methods matter most? | Dashboard, Analysis §H–I |
+| 6 | Who are the most valuable customers, and how concentrated is revenue? | Analysis §J–K |
+| 7 | What should management do? | Business Insights |
 
-## 3. Dataset description
+## 3. Dataset
 
-The data is **synthetic**. It was generated by a seeded script (`build/01_generate_data.ps1`) for a fictional company, with realistic retail behaviour built in:
+**The data is synthetic.** It describes a fictional company and was generated with a fixed random seed, so every run gives the same file. Realistic behaviour was built in:
+- seasonality (Novruz, Black Friday, New Year);
+- a shift of customers toward the mobile app;
+- discount levels that depend on the channel;
+- a small group of frequent buyers;
+- return rates that differ by category.
 
-- seasonality (Black Friday, New Year, Novruz, summer air-conditioner demand, back-to-school);
-- channel shift towards the mobile app;
-- price-dependent quantities;
-- channel- and campaign-dependent discounts;
-- heavy-tailed customer purchase frequency;
-- category- and channel-specific return and cancellation rates.
-
-The analysis results were not written in by hand; they emerge from the data.
+Then typical export errors were injected. The findings below are calculated from the data; none were typed in.
 
 | Item | Value |
 |---|---|
-| Period | 1 Jan 2024 – 31 Dec 2025 |
-| Raw rows (`sales_dataset.csv`, sheet *Raw Data*) | 10,150 (10,000 orders + 150 duplicates) |
-| Clean rows (sheet *Clean Data*, `data/sales_dataset_clean.csv`) | 9,986 |
-| Products | 44 SKUs, 5 categories, 14 subcategories (`data/product_master.csv`) |
-| Geography | 12 cities, 9 economic regions (`data/city_reference.csv`) |
-| Customers | 2,600 in the customer base, 1,895 with completed orders |
-| Channels / payment methods | 4 / 6 (Cash, Debit Card, Credit Card, Installment Card, Mobile Wallet, Cash on Delivery) |
+| Raw export ([`data/sales_dataset.csv`](data/sales_dataset.csv)) | 10,150 rows × 19 columns |
+| Clean table ([`data/sales_dataset_clean.csv`](data/sales_dataset_clean.csv)) | 9,986 rows; 19 source + 15 calculated columns |
+| Products | 44 SKUs, 5 categories, 14 subcategories ([`product_master.csv`](data/product_master.csv)) |
+| Geography | 12 cities in 9 economic regions ([`city_reference.csv`](data/city_reference.csv)) |
+| Customers | 2,600 in the base, 1,895 with at least one completed order |
 | Order status | Completed, Returned, Cancelled |
 
-**Columns:** Order ID, Order Date, Customer ID, Customer Name, Gender, Age, City, Region, Product ID, Product Name, Category, Subcategory, Quantity, Unit Price, Unit Cost, Discount, Sales Channel, Payment Method, Order Status.
+**Problems found in the raw export** (each one is counted by a live formula on the *Data Quality* sheet):
 
-### Data-quality problems in the raw export
-
-Every count below is calculated live on the *Data Quality* sheet; nothing is typed in.
-
-| Problem | Raw rows affected | Example |
+| Problem | Rows | Example |
 |---|---:|---|
-| Exact duplicate rows / duplicate Order IDs | 120 / 150 | same order exported twice; 30 more differ only in spaces or case |
-| Dates stored as text | 296 | `24/01/2024`, `2024.03.13`, `05-01-2024`, `Jan 3, 2024` |
-| Timestamps instead of dates | 82 | `2024-01-21 14:45:15` |
-| Year typos | 8 | `2042-03-14` for an order `ORD-2024-…` |
-| Inconsistent city spelling / case / spaces / blanks | 599 | `Bakı`, `BAKU`, `" Baku"`, `Gəncə`, `Sumqayit` |
-| Region blank, lower-case or outdated name | 176 | `absheron-khizi`, `Absheron` |
-| Customer name: missing / extra spaces / wrong case | 36 / 253 / 186 | `ali salimov`, `Tural  Musayev ` |
-| Gender codes and blanks | 543 | `M`, `f`, `FEMALE`, blank |
-| Age blank, text or invalid | 195 | `N/A`, `0`, `150`, `999` |
-| Product name / category / subcategory not matching the master | 267 / 335 / 118 | `ELECTRONICS`, `audio  &  tv` |
-| Quantity zero or negative | 14 | `0`, `-2` |
-| Unit price blank or zero / unit cost blank | 15 / 42 | |
-| Discount on wrong scale / blank | 30 / 55 | `15` instead of `0.15` |
-| Sales channel, payment method, order status labels | 416 / 254 / 247 | `in store`, `Web Site`, `App`, `credit card`, `Complete`, `Canceled` |
+| Duplicate orders: exact / differing only in spaces or case | 120 / 30 | same order exported twice |
+| Dates stored as text, timestamps, year typos | 296 / 82 / 8 | `24/01/2024`, `Jan 3, 2024`, `2042-03-14` on order `ORD-2024-…` |
+| City spelling, case, spaces, blanks | 599 | `Bakı`, `BAKU`, `" Baku"`, `Sumqayit` |
+| Gender codes, invalid ages | 543 / 195 | `M`, `FEMALE`, `N/A`, `999` |
+| Category / product names not matching the master list | 335 / 267 | `ELECTRONICS`, `audio  &  tv` |
+| Discount on the wrong scale or blank | 30 / 55 | `15` instead of `0.15` |
+| Zero or negative quantity | 14 | `0`, `-2` |
+| Channel, payment and status labels | 416 / 254 / 247 | `Web Site`, `credit card`, `Canceled` |
 
-## 4. Data cleaning methodology
+## 4. Data cleaning
 
-**Principle:** the *Raw Data* sheet is never edited (it is protected with no password). All cleaning is repeatable and happens in **Power Query** (`qCleanSales`, also saved as [`power_query_cleaning.m`](power_query_cleaning.m)). The query loads to the *Clean Data* sheet as table `tblClean`, and refreshing it re-runs every step.
+The *Raw Data* sheet is never edited. All cleaning happens in one Power Query query (`qCleanSales`, also saved as [`power-query/qCleanSales.m`](power-query/qCleanSales.m)), so the next export is cleaned with **Data → Refresh All**.
 
-| Step | Rule | Rows |
-|---|---|---|
-| 1. Text cleaning | `fnTrim` = Excel `TRIM(CLEAN())` (trims and collapses inner spaces); `Text.Proper` with a fixed **en-US** culture | — |
-| 2. Standardisation | City: trimmed lower-case key → `tblCityMap`; Region re-derived from city (`tblCities`); channel, status and gender via mapping records | — |
-| 3. Types | Dates parsed from 5 text layouts plus serials and timestamps; numbers parsed; `"N/A"` → null | — |
-| 4. Invalid values | Age outside 18–85 → null; discount `> 1` → ÷100; blank discount → 0%; year typo → year taken from the Order ID | — |
-| 5. Recovery | Missing name, gender, age and city recovered from the **same Customer ID** on other orders; missing price and cost from the **product master** | — |
-| 6. Master data | Product name, category and subcategory always taken from `tblProducts` (single source of truth) | — |
-| 7. Unrecoverable | Labelled `Unknown`, never guessed (30 channels, 60 payment methods, 4 genders, 1 city, 1 name; 9 ages left blank) | — |
-| 8. Remove invalid rows | Quantity ≤ 0 | −14 |
-| 9. Remove duplicates | `Table.Distinct` after standardisation, so near-duplicates are caught too | −150 |
-| **Result** | | **9,986** |
+| Step | Rule |
+|---|---|
+| Text | Trim and collapse spaces; proper case with a fixed **en-US** culture |
+| Standardise | City through a spelling map, region re-derived from city; mapping tables for channel, status, gender and payment |
+| Types | Dates parsed from five text layouts, serial numbers and timestamps; year typos corrected from the year in the Order ID |
+| Invalid values | Age outside 18–85 → blank; discount above 1 → divided by 100 |
+| Recover before guessing | Missing name, gender, age or city taken from the **same customer's** other orders; missing price or cost from the product master |
+| Label what cannot be recovered | `Unknown` (30 channels, 60 payment methods); blank discount → 0% (disclosed, slightly overstates revenue) |
+| Remove | 14 rows with quantity ≤ 0, then 150 duplicates. Removing duplicates *after* standardising also catches the near-duplicates. |
 
-**How the cleaning is audited:**
+**How the cleaning is checked:**
+- **29 raw-vs-clean checks** on the *Data Quality* sheet; all PASS.
+- The same rules rewritten as **ordinary Excel formulas** (TRIM, PROPER, XLOOKUP, MID-based date parsing) on 16 problem rows, matched to the Power Query output with XLOOKUP.
 
-- **Data Quality sheet:** 29 checks, each counting the problem in `tblRaw` and in `tblClean` with a live formula (the formula itself is shown with `FORMULATEXT`). All 29 show **PASS**.
-- **Formula cleaning workbench:** the same rules written as Excel formulas (`TRIM`, `CLEAN`, `PROPER`, `XLOOKUP`, `INDEX/MATCH`, `IF/OR`, `LEFT/MID/RIGHT` date parsing). They run on 16 real problem rows and are reconciled to the Power Query output with `XLOOKUP` (16/16 match).
-- **Row-level reconciliation** (`build/20_validate_clean.ps1`): every clean row was compared with the generator's pre-corruption data. The only differences are the documented defaults: blank discount → 0%, and `Unknown` labels.
+**Lesson learned: the locale bug.** On Azerbaijani regional settings, `Text.Lower("In-Store")` returns `ın-store` with a dotless ı. That silently turned 4,260 In-Store orders into `Unknown`. Comparing the clean data with the source caught it, and pinning the culture to en-US fixed it. The *Data Quality* sheet keeps a live demonstration.
 
-> **Lesson learned (locale bug found during validation):** on Azerbaijani/Turkish regional settings, `Text.Lower("In-Store")` returns `ın-store` (dotless ı). That silently turned 4,260 *In-Store* orders into *Unknown*. Excel's `PROPER`/`LOWER` behave the same way (`=PROPER("ILKIN")` → `Ilkın`). The fix was to pin the culture to `en-US` in Power Query. The Data Quality sheet shows a live demo of the problem.
+## 5. Analytical methods
 
-## 5. Workbook structure
+**KPI definitions** (the same in my SQL and Power BI projects, except for returns; see [How this project fits with the others](#how-this-project-fits-with-the-others)):
+
+| KPI | Definition |
+|---|---|
+| Net revenue | quantity × unit price × (1 − discount), completed orders only (returned and cancelled orders are left out) |
+| Gross profit | net revenue − quantity × unit cost |
+| Gross margin | Σ gross profit ÷ Σ net revenue (never an average of row margins) |
+| Average order value | net revenue ÷ completed orders |
+| Average discount | Σ discount amount ÷ Σ gross sales (weighted) |
+| Return rate / cancellation rate | returned / cancelled orders ÷ all orders in the segment. A share of orders, because this export records a return only as an order status. |
+
+**Techniques:**
+- **Growth:** year-over-year and month-over-month growth, plus seasonality shares.
+- **Segments:** product, category, region, city, channel, payment method and age group.
+- **Discounts:** the margin at each discount level, and a category × discount-band heat map.
+- **Customers:** repeat rate, Pareto concentration (share of revenue from the top 10% and top 20% of customers), and frequency segments.
+
+**Where it lives in the workbook:**
 
 | Sheet | Purpose |
 |---|---|
-| **README** | How to use, workbook map with links, KPI definitions, data dictionary, assumptions |
-| **Raw Data** | Untouched source export, table `tblRaw` (protected, filter/sort allowed) |
-| **Clean Data** | `tblClean`: Power Query output (19 columns) + 15 calculated columns (blue headers) |
-| **Data Quality** | KPI tiles, 29 raw-vs-clean checks, missing-value profile, formula cleaning workbench |
-| **Analysis** | Headline KPIs, product scorecard, monthly trend, regions, cities, categories, subcategories, 44 products, discount impact, channels, payments, customer value, demographics |
-| **Sales Dashboard** | 6 KPI cards, 5 PivotCharts, Year toggle + Sales Channel / Category / Region slicers |
-| **Business Insights** | Executive summary, top 5 priorities, 9 insights with live check formulas |
-| **Pivot Analysis** | 7 PivotTables on one PivotCache, the engine behind the dashboard |
-| **Lookups** | Product master, city → region, city spelling map |
+| README | How to use the file, KPI definitions, data dictionary |
+| Sales Dashboard | 6 KPI cards with 2025-vs-2024 growth captions, 5 PivotCharts, Year toggle and Channel / Category / Region slicers |
+| Business Insights | Executive summary, top 5 priorities, 9 findings with live check formulas |
+| Analysis | Formula-based answers to every question. A drop-down switches all tables between Completed, Returned and Cancelled orders; a product scorecard profiles any SKU. |
+| Data Quality | Quality KPIs, 29 checks, missing-value profile, formula cleaning workbench |
+| Clean Data / Raw Data | `tblClean` (Power Query output plus calculated columns) / untouched source |
+| Pivot Analysis | 8 PivotTables on one PivotCache: the engine behind the dashboard |
+| Lookups | Product master, city → region, city spelling map |
 
-**Interactivity:**
+## 6. Key findings
 
-- **Dashboard:** the slicers are real Excel slicers, connected to all 7 PivotTables. KPI cards read the filtered pivot with `GETPIVOTDATA`.
-- **Analysis:** the *Order status in scope* drop-down (C5) switches every table between Completed, Returned and Cancelled orders. The *Product scorecard* drop-down (I8) profiles any SKU.
+Completed orders, 2024–2025: **4.27M AZN** net revenue, **869K AZN** gross profit, **20.4%** margin, **9,115** orders, **468.66 AZN** average order value.
 
-## 6. Excel functions and features used
+1. **Growth comes from more customers, not bigger baskets.** Revenue grew +10.6% and profit +15.0% in 2025. Active customers rose +20.4%, while average order value was flat (−0.2%).
+2. **Electronics brings the revenue but dilutes the margin.** It is 44.8% of revenue at a 12.8% margin, against 20.4% overall. All 7 products below a 15% margin are electronic devices, including the 4 biggest SKUs.
+3. **Discounts above 20% destroy profit.** Margin falls from 25.8% with no discount to 10.3% at 20%, 2.2% at 25% and −5.6% at 30%. Electronics sold at 21–30% off runs at −10.7%.
+4. **The Mobile App is the growth channel; Marketplace is the weakest.** App revenue grew +129.3%. Marketplace has the lowest margin (15.1%) and the highest return rate (9.0% of orders).
+5. **Sales are seasonal.** November–December bring 27.9% of annual revenue, but December's margin drops to 16.7% because of promotions. March (Novruz) is about 80% above February.
+6. **Baku is half the business** (49.2% of revenue). Shirvan-Salyan (+41%) and Central Aran (+20%) are growing; Guba-Khachmaz (−12%), Shaki-Zagatala (−9%) and Nakhchivan (−8%) are declining.
+7. **Revenue is concentrated in loyal customers.** The top 20% of customers generate 61.2% of revenue.
+8. **Furniture is the best growth opportunity:** +25.8% growth at a 30.4% margin. It also has the highest return rate of any category (9.0% of orders).
+9. **Installment cards carry the big-ticket sales:** 13.5% of orders but 29.4% of revenue. Cash on Delivery has the highest cancellation rate (8.5%).
 
-| Area | Functions / features | Where |
-|---|---|---|
-| Cleaning | `TRIM`, `CLEAN`, `PROPER`, `EXACT`, `LEN`, `IFERROR`, Power Query, `Table.Distinct` (remove duplicates) | Data Quality, Power Query |
-| Logic | `IF`, nested `IF`, `AND`, `OR` | Age Group, Discount Band, Order Size, Campaign Period, gender standardisation |
-| Lookup | `XLOOKUP`, `INDEX` + `MATCH` | city → region, product attributes, scorecard, favourite category, quality checks |
-| Aggregation | `SUMIFS`, `COUNTIFS`, `AVERAGEIFS`, `SUMPRODUCT`, `MINIFS`, `MAXIFS`, `RANK.EQ` | Analysis, Data Quality |
-| Text and date | `LEFT`, `MID`, `RIGHT`, `TEXT`, `VALUE`, `SEARCH`, `FIND`, `FIXED`, `YEAR`, `MONTH`, `DAY`, `DATE` | date parsing, Order ID checks, Year-Month key, KPI captions |
-| Dynamic arrays | `UNIQUE`, `FILTER`, `SORT`, `SORTBY`, `SEQUENCE`, `LET`, `TAKE`, `HSTACK` | ranked lists, active customers, Pareto shares, Top 10, margin watch-list |
-| Pivot | PivotTables, PivotCharts, slicers, Top-10 filter, page filter, `GETPIVOTDATA` | Pivot Analysis, Sales Dashboard |
-| Presentation | Excel Tables with a custom table style, custom slicer style, conditional formatting (data bars, 3-colour scales, formula rules), data validation, hyperlinks, `FORMULATEXT` | all sheets |
+## 7. Business recommendations
 
-## 7. Analytical methods
+| Priority | Recommendation | Based on | KPI to track |
+|---|---|---|---|
+| 1 | Cap standard discounts at 20% (15% for Electronics); require approval above the cap. Test it on one channel first. | Findings 2–3 | Margin on orders with >20% discount |
+| 2 | Protect Electronics margin: a margin floor on device promotions, supplier rebates, and an accessory attach target | Finding 2 | Electronics margin, attach rate |
+| 3 | Move promotional budget from Marketplace to Mobile App offers; renegotiate Marketplace terms | Finding 4 | App revenue share, Marketplace margin and returns |
+| 4 | Loyalty tier for the top 10% of customers, plus a second-purchase campaign for new ones | Findings 1, 7 | Repeat rate, revenue from top customers |
+| 5 | Reduce Furniture returns and Cash-on-Delivery cancellations; plan stock and delivery for the Nov–Dec and March peaks | Findings 5, 8, 9 | Return rate, COD cancellation rate |
 
-- **KPIs on completed orders:**
-  - Net revenue = qty × price × (1 − discount).
-  - Gross profit = net revenue − qty × unit cost.
-  - Margins are always *Σprofit ÷ Σrevenue*, never an average of row margins.
-  - Discount rate is weighted (discount ÷ gross sales).
-- **Time analysis:** month-over-month and same-month-last-year growth, seasonality shares.
-- **Segment analysis:** region, city, category, subcategory, product, channel, payment method, age group, gender.
-- **Discount elasticity of margin:** margin by discount level, and a category × discount-band heat-map. A what-if scenario (discount cap at 20%) is labelled as an upper bound.
-- **Customer value:** repeat rate, Pareto concentration (top 10% / 20% revenue share), frequency segments, top-10 customers.
-- **Return and cancellation rates** per category, channel, payment method and city.
+Applying the 20% cap to past orders would have added at most +21K AZN of gross profit. That figure is an **upper bound**: it assumes no customer would have walked away without the deeper discount. That is why recommendation 1 starts with a test.
 
-## 8. Key findings
+## 8. Conclusion
 
-Completed orders, FY2024 + FY2025: **4.27M AZN** net revenue, **869K AZN** gross profit, **20.4%** margin, **9,115** orders, **468.66 AZN** average order value.
-
-1. **Growth is volume-led.**
-   - Revenue +10.6% YoY and profit +15.0%.
-   - Active customers +20.4%, but average order value is flat (−0.2%).
-2. **Electronics drives revenue but dilutes margin.**
-   - 44.8% of revenue at a 12.8% margin.
-   - All 7 products below a 15% margin are electronic devices, including the 4 biggest SKUs (6.7%–8.8%).
-3. **Discounts above 20% destroy profit.**
-   - Margin is 25.8% with no discount, 10.3% at 20%, 2.2% at 25% and −5.6% at 30%.
-   - Electronics sold at 21–30% off runs at −10.7% margin.
-4. **Mobile App is the growth engine.**
-   - Mobile App revenue grew +129.3% YoY.
-   - Marketplace is the weakest channel: lowest margin (15.1%), deepest discounts (13.0%) and highest return rate (9.0%).
-5. **Seasonality.**
-   - Nov–Dec bring 27.9% of annual revenue, but December's margin drops to 16.7%.
-   - March (Novruz) is about 80% above February.
-6. **Baku dominates.**
-   - Baku is 49.2% of revenue.
-   - Shirvan-Salyan (+41%) and Central Aran (+20%) grow, while Guba-Khachmaz (−12%), Shaki-Zagatala (−9%) and Nakhchivan (−8%) decline.
-7. **Loyal customers carry the business.**
-   - The top 20% of customers generate 61.2% of revenue.
-   - Customers with 7+ orders (20.9%) generate 57.8%.
-8. **Furniture is the best growth opportunity.**
-   - It grows fastest (+25.8%) at a 30.4% margin.
-   - It also has the highest return rate (9.0%).
-9. **Installment cards enable big-ticket sales.**
-   - They are 13.5% of orders but 29.4% of revenue.
-   - Cash on Delivery has the highest cancellation rate (8.5%).
-
-## 9. Business recommendations
-
-| Priority | Recommendation | KPI to track |
-|---|---|---|
-| 1 | Cap standard discounts at 20% (15% for Electronics), with approval above the cap. Upper-bound profit effect on past data: +21K AZN. | margin of orders >20% discount |
-| 2 | Recover Electronics device margin: supplier rebates, a promotion margin floor, an accessory-attach target. | Electronics margin, attach rate |
-| 3 | Move promotional budget from Marketplace to Mobile App offers; renegotiate Marketplace terms. | app revenue share, Marketplace margin and returns |
-| 4 | Tiered loyalty programme (VIP for the top 10%) plus a 30-day second-purchase campaign. | repeat rate, top-customer churn |
-| 5 | Reduce Furniture returns and COD cancellations; plan capacity for the Nov–Dec and March peaks. | return rate, COD cancellation rate |
-
-## 10. Screenshots
-
-| | |
-|---|---|
-| ![Dashboard](screenshots/01_sales_dashboard.png) | ![Business insights](screenshots/06_business_insights.png) |
-| **Sales Dashboard** | **Business Insights** |
-| ![Data quality](screenshots/02_data_quality_checks.png) | ![Workbench](screenshots/03_formula_cleaning_workbench.png) |
-| **Data Quality checks** | **Formula cleaning workbench** |
-| ![Analysis](screenshots/04_analysis_headline_monthly.png) | ![Discounts](screenshots/05_analysis_discount_impact.png) |
-| **Analysis: headline and monthly** | **Analysis: discount impact** |
-| ![Raw](screenshots/08_raw_data.png) | ![Pivot](screenshots/09_pivot_engine.png) |
-| **Raw Data (untouched)** | **Pivot engine** |
-
-## 11. Skills demonstrated
-
-- **Data cleaning:** profiling, standardisation, type fixing, missing-value strategy (recover, default or label, but never guess), de-duplication, master-data lookups, documented assumptions.
-- **Power Query (M):** custom functions, mapping records, merges, grouping, culture-aware text handling.
-- **Excel formulas:** conditional aggregation, lookups, dynamic arrays (`LET`, `UNIQUE`, `FILTER`, `SORTBY`, `TAKE`), text/date parsing.
-- **PivotTables and dashboarding:** a shared pivot cache, slicers connected to multiple pivots, `GETPIVOTDATA` KPI cards, consistent visual design.
-- **Business analysis:** KPI design, segmentation, discount and margin analysis, customer concentration, seasonality, prioritised recommendations.
-- **Quality assurance:**
-  - independent recomputation of KPIs;
-  - reconciliation of clean data to source;
-  - an automated formula-error scan;
-  - a slicer interaction test.
-
-## 12. How to use and refresh
-
-1. Open `Sales_Analytics_Portfolio.xlsx` in **Excel 2024 or Microsoft 365** (it opens on the dashboard).
-2. Filter with the **Year** toggle and the slicers. Clear a slicer with its filter icon.
-3. After changing the source data: **Data → Refresh All**. This runs Power Query first, then the PivotTables.
-
-**Re-importing the Power Query script manually** (for example into a copy of the workbook):
-
-1. Make sure the tables `tblRaw`, `tblProducts`, `tblCityMap` and `tblCities` exist.
-2. Go to **Data → Get Data → From Other Sources → Blank Query**.
-3. Open **Advanced Editor**, paste [`power_query_cleaning.m`](power_query_cleaning.m), click **Done** and rename the query to `qCleanSales`.
-4. Choose **Close & Load To… → Table → Existing worksheet** (Clean Data!A4), then rename the table to `tblClean`.
-5. Add the calculated columns listed on the README sheet (data dictionary), or copy them from the original workbook.
-
-**Adding a slicer or timeline yourself** (practice):
-
-1. Click any PivotTable on *Pivot Analysis*.
-2. Go to **PivotTable Analyze → Insert Slicer** (or **Insert Timeline** → *Order Date*).
-3. Right-click the new slicer → **Report Connections** → tick all pivots.
-
-## 13. Reproducing the project
-
-The workbook is generated by scripted **Excel automation** (PowerShell + Excel COM), so every element is a native Excel object, built by Excel itself: tables, Power Query, PivotTables, slicers and charts.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File build\build_all.ps1
-```
-
-Requirements: Windows with desktop Excel (Microsoft 365 / 2024). The run takes about 2–3 minutes and has three stages:
-
-1. Generate data (fixed seed, identical output every run).
-2. Build all sheets.
-3. Run QA (`20_validate_clean`, `21_scan_errors`, `22_validate_kpis`) and export screenshots.
-
-```
-Portfolio/
-├── Sales_Analytics_Portfolio.xlsx   main deliverable
-├── sales_dataset.csv                raw export (with quality issues) = Raw Data sheet
-├── power_query_cleaning.m           Power Query cleaning script (embedded in the workbook as qCleanSales)
-├── README.md                        documentation
-├── data/                            clean CSV, product master, city reference, city spelling map
-├── screenshots/                     PNG exports of the workbook
-└── build/                           generation, build and QA scripts
-```
-
-## 14. Assumptions and limitations
-
-- The data is synthetic. Patterns are realistic, but no real company is described.
-- Revenue KPIs use completed orders only. Returns and cancellations are analysed as rates.
-- Gross profit excludes operating costs, delivery and marketplace fees.
-- Blank discounts (55 rows) were set to 0%, which slightly overstates revenue. This is disclosed on the Data Quality sheet.
-- Prices and costs are constant over the two years.
-- **Compatibility:** dynamic-array functions (`LET`, `TAKE`, `HSTACK`, `XLOOKUP`, `UNIQUE`, `FILTER`, `SORTBY`) need Excel 2021 / 2024 / Microsoft 365. Older Excel versions, Google Sheets and LibreOffice will show errors in the Analysis and Data Quality sheets, and slicers and Power Query are Excel-only.
-- Number display follows the viewer's regional settings (for example `4,27M` on Azerbaijani settings, `4.27M` on US settings). The stored values are identical.
+The business is growing and profitable, but the growth relies on more customers rather than larger baskets. Too much margin is given away through deep discounts on low-margin electronics and through the Marketplace channel. The quickest profit lever is discount discipline. The best growth levers are the Mobile App, Furniture and the loyal customer base.
 
 ---
 
-*Author: Ismayil Memmedli · [GitHub](https://github.com/ismayil-sh)*
+## How to review this project
+
+- **Quick look:** the screenshots below.
+- **Full review:** open the workbook in Excel 2021, 2024 or Microsoft 365. It opens on *Sales Dashboard*; click the Year toggle or a slicer. The *README* sheet explains every other sheet.
+- **Without Excel:** the clean data is in [`data/sales_dataset_clean.csv`](data/sales_dataset_clean.csv).
+- **Re-create the dataset:** `powershell -ExecutionPolicy Bypass -File scripts\01_generate_data.ps1` writes the same raw CSV and reference files into `data/` (fixed seed).
+
+| | |
+|---|---|
+| ![Business insights](screenshots/02_business_insights.png) | ![Data quality checks](screenshots/03_data_quality_checks.png) |
+| Business Insights | Data Quality checks |
+| ![Formula workbench](screenshots/04_formula_cleaning_workbench.png) | ![Headline and monthly](screenshots/05_analysis_headline_monthly.png) |
+| Formula cleaning workbench | Analysis: headline KPIs and monthly trend |
+| ![Discount impact](screenshots/06_analysis_discount_impact.png) | ![Raw data](screenshots/07_raw_data.png) |
+| Analysis: discount impact | Raw export (untouched) |
+
+## Validation
+
+- Every dashboard KPI and growth caption was recomputed independently from the clean CSV and matched to the cent. This was also tested with slicers applied (Mobile App + 2025, Baku).
+- No formula errors on any sheet. 29 of 29 data-quality checks pass.
+- The published data-generation script reproduces the raw CSV and reference files byte for byte.
+
+## How this project was produced
+
+AI assistance (Claude) was used to write the data-generation script, including the deliberately injected errors, and to automate parts of the workbook setup. The cleaning rules, KPI definitions, analysis and recommendations were reviewed and checked as described under *Validation*. The workbook contains only native Excel objects (Power Query, tables, formulas, PivotTables, slicers), and each one can be inspected in Excel.
+
+## Limitations
+
+- Synthetic data: the patterns are realistic, but no real company is described.
+- This dataset is separate from the larger database in my SQL and Power BI projects: same fictional company, generated independently. The figures in the projects are not meant to match.
+- Gross profit ignores delivery, marketplace commission and operating costs.
+- Prices and unit costs are constant over the two years.
+- Dynamic-array formulas need Excel 2021 or later. Google Sheets and LibreOffice will not show the Analysis and Data Quality sheets correctly.
+
+## How this project fits with the others
+
+This is one of three projects about the same fictional retailer, Caspian Lane. Each uses a different tool for a different job, so they are meant to be read together, not compared number by number.
+
+| Project | Data | What it shows |
+|---|---|---|
+| [Excel sales analysis](https://github.com/ismayil-sh/excel-sales-analysis) **(this project)** | a messy export of 10,150 order lines, 2024–2025 | cleaning data with Power Query and formulas, PivotTables, an Excel dashboard |
+| [Oracle SQL retail analysis](https://github.com/ismayil-sh/oracle-sql-retail-analysis) | a 13-table operational database, 2023–2025 (about 40,000 orders) | database design, data-quality checks in SQL, 31 business questions answered with queries |
+| [Power BI retail performance](https://github.com/ismayil-sh/power-bi-retail-performance) | the same Oracle database, through reporting views | a star-schema model, DAX measures, an interactive report with store targets |
+
+The Excel dataset was generated separately from the database and is smaller, so its totals differ from the other two. The SQL and Power BI projects use the same database, and the Power BI figures were checked against SQL value by value.
+
+**Shared definitions.** All three projects calculate net revenue, gross profit, gross margin, average order value and average discount in the same way, and the Excel and SQL projects also define cancellation rate the same way (cancelled orders ÷ all orders). Returns are the one difference, because the two data sources record them differently:
+
+| | Excel | SQL and Power BI |
+|---|---|---|
+| What the data records | the whole order gets the status "Returned" | the returned items, with the refund amount |
+| Effect on net revenue | returned orders are left out | the sale stays in revenue; refunds are reported separately |
+| Return rate | returned orders ÷ all orders | refunds ÷ net revenue |
+
+## Repository structure
+
+```
+excel-sales-analysis/
+├── Caspian_Lane_Sales_Analysis.xlsx   the workbook
+├── data/                              raw export, clean table, product master, city reference and spelling map
+├── power-query/qCleanSales.m          Power Query cleaning script (also embedded in the workbook)
+├── scripts/                           seeded generator for the synthetic dataset
+└── screenshots/
+```
+
+*Ismayil Mammadli · Junior Data Analyst candidate, MBA Business Analytics (UNEC)*

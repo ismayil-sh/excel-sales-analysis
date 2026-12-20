@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 #  01b_inject_issues.ps1  (dot-sourced by 01_generate_data.ps1)
 #  Copies the clean generated orders and injects realistic export problems.
 # =====================================================================
@@ -125,7 +125,7 @@ for ($i = 0; $i -lt $N; $i++) {
 L 'Exact duplicate row' '(all)' 120; L 'Near-duplicate row (differs only in spaces/case)' '(all)' 30
 
 # --- Outputs -------------------------------------------------------------
-Write-Csv (Join-Path $Root 'sales_dataset.csv') $Columns $raw
+Write-Csv (Join-Path $Root 'data\sales_dataset.csv') $Columns $raw
 Write-Csv (Join-Path $Root 'data\product_master.csv') @('Product ID', 'Product Name', 'Category', 'Subcategory', 'List Price', 'Unit Cost') ($Products | ForEach-Object { , @($_.ID, $_.Name, $_.Category, $_.Subcategory, (Fmt $_.Price), (Fmt $_.Cost)) })
 Write-Csv (Join-Path $Root 'data\city_reference.csv') @('City', 'Region') ($Cities | ForEach-Object { , @($_.City, $_.Region) })
 $map = [ordered]@{}

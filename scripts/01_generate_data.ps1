@@ -1,8 +1,8 @@
-# =====================================================================
+﻿# =====================================================================
 #  01_generate_data.ps1
 #  Generates the synthetic Caspian Lane Retail sales export (2024-2025),
 #  then injects realistic data-quality problems into a copy of it.
-#  Output:  sales_dataset.csv        (raw export WITH quality issues)
+#  Output:  data/sales_dataset.csv   (raw export WITH quality issues)
 #           data/product_master.csv, data/city_reference.csv, data/city_mapping.csv
 #           <TruthPath>              (pre-injection data, used only for QA)
 #  Deterministic: fixed random seed -> identical output on every run.
